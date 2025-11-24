@@ -1,0 +1,94 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vehicle Mileage Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body>
+  <div class="container">
+    <h1>Vehicle Mileage Predictor</h1>
+    <p class="subtitle">Enter your vehicle details to estimate MPG.</p>
+
+    <form id="mpg-form">
+      <div class="grid">
+        <label>
+          <span>Cylinders</span>
+          <input type="number" step="1" min="3" max="16" name="cylinders" required />
+        </label>
+
+        <label>
+          <span>Displacement (cu in)</span>
+          <input type="number" step="0.1" min="40" max="500" name="displacement" required />
+        </label>
+
+        <label>
+          <span>Horsepower</span>
+          <input type="number" step="0.1" min="40" max="300" name="horsepower" required />
+        </label>
+
+        <label>
+          <span>Weight (lbs)</span>
+          <input type="number" step="1" min="1000" max="6000" name="weight" required />
+        </label>
+
+        <label>
+          <span>Acceleration (0–60 time, s)</span>
+          <input type="number" step="0.1" min="5" max="30" name="acceleration" required />
+        </label>
+
+        <label>
+          <span>Model year (e.g., 76)</span>
+          <input type="number" step="1" min="70" max="82" name="model_year" required />
+        </label>
+
+        <label>
+          <span>Origin</span>
+          <select name="origin" required>
+            <option value="">Select...</option>
+            <option value="usa">USA</option>
+            <option value="europe">Europe</option>
+            <option value="japan">Japan</option>
+          </select>
+        </label>
+      </div>
+
+      <button type="submit">Predict MPG</button>
+    </form>
+
+    <div id="result" class="result hidden">
+      <h2>Estimated MPG</h2>
+      <p id="mpg-value">—</p>
+    </div>
+
+    <footer>
+      <small>Model trained on the MPG dataset: <a target="_blank" href="https://github.com/YBI-Foundation/Dataset/blob/main/MPG.csv" >https://github.com/YBI-Foundation/Dataset/blob/main/MPG.csv</a> </small>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById('mpg-form');
+    const resultBox = document.getElementById('result');
+    const mpgValue = document.getElementById('mpg-value');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const resp = await fetch('/predict', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await resp.json();
+      if (data.mpg !== undefined) {
+        mpgValue.textContent = data.mpg + ' MPG';
+        resultBox.classList.remove('hidden');
+      } else {
+        mpgValue.textContent = 'Error: ' + (data.error || 'Unknown error');
+        resultBox.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
